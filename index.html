@@ -1,0 +1,1343 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>自主大会ボード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f8; --card:#ffffff; --ink:#17203a; --sub:#5b6580; --line:#dbe1ef;
+    --okayama:#e05d2b; --kagawa:#2f6fd0; --tottori:#0a8f7a; --tokushima:#be3455; --osaka:#5f7d1a; --hiroshima:#7c4a21; --official:#7a5fd0;
+    --accent:#17203a; --gold:#b8860b; --gold-bg:#fdf3d7;
+    --urgent:#d92d20; --urgent-bg:#fdecea; --soon-bg:#fff1e0; --soon:#b54708;
+    --ok:#067647; --ok-bg:#e6f4ea;
+    --shadow:0 2px 10px rgba(23,32,58,.07);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1220; --card:#171d31; --ink:#eef1fa; --sub:#9aa5c4; --line:#2a3352;
+      --okayama:#ff8a5c; --kagawa:#6aa8ff; --tottori:#2dd4bf; --tokushima:#ff8fab; --osaka:#a3c14a; --hiroshima:#d8a35d; --official:#b39dff;
+      --accent:#eef1fa; --gold:#f5c542; --gold-bg:#2e2a14;
+      --urgent:#ff7a6e; --urgent-bg:#3a1a17; --soon-bg:#33240f; --soon:#ffb26e;
+      --ok:#4ade80; --ok-bg:#12301f;
+      --shadow:0 2px 10px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+    line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 16px 48px}
+
+  /* 目次ナビ＋共通の県フィルタ（常時表示） */
+  .topbar{
+    position:sticky;top:8px;z-index:50;margin-top:10px;padding:6px;
+    background:var(--card);border:1px solid var(--line);border-radius:20px;
+    box-shadow:var(--shadow);
+  }
+  .toc{display:flex;gap:4px}
+  .toc a{
+    flex:1;min-height:42px;padding:8px 2px;border-radius:999px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:700;color:var(--sub);
+    text-decoration:none;white-space:nowrap;
+  }
+  .toc a.active{background:var(--accent);color:var(--bg)}
+  @media(max-width:420px){.toc a{font-size:12px;letter-spacing:-.02em}}
+
+  /* Header */
+  header{padding:20px 0 6px}
+  .kicker{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--sub)}
+  h1{margin:4px 0 6px;font-size:clamp(28px,7vw,40px);font-weight:900;letter-spacing:.01em}
+  .head-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--sub)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;
+    border:1.5px solid currentColor;background:var(--card);
+  }
+  .chip .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+  .c-okayama{color:var(--okayama)} .c-kagawa{color:var(--kagawa)}
+  .c-tottori{color:var(--tottori)} .c-tokushima{color:var(--tokushima)}
+  .c-osaka{color:var(--osaka)} .c-hiroshima{color:var(--hiroshima)} .c-official{color:var(--official)}
+  .c-unknown,.c-other{color:var(--sub)}
+
+  section{margin-top:34px;scroll-margin-top:122px}
+  h2{font-size:19px;font-weight:900;margin:0 0 4px;display:flex;align-items:baseline;gap:10px}
+  h2 .en{font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--sub)}
+  .sec-note{font-size:13px;color:var(--sub);margin:0 0 14px}
+
+  /* Deadline list */
+  .dl-group{margin-top:18px}
+  .dl-group:first-child{margin-top:0}
+  .dl-group-head{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:15px;font-weight:900}
+  .dl-group-head .cnt{font-size:12px;font-weight:900;color:var(--sub);background:var(--card);border:1px solid var(--line);padding:2px 10px;border-radius:999px}
+  .dl-grid{display:grid;gap:10px}
+  @media(min-width:640px){.dl-grid{grid-template-columns:1fr 1fr}}
+  .dl{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:14px 16px;box-shadow:var(--shadow);
+    display:flex;gap:12px;align-items:center;
+    width:100%;font:inherit;color:var(--ink);text-align:left;cursor:pointer;
+  }
+  .dl .chev{flex:none;color:var(--sub);font-size:18px;font-weight:900}
+  .dl.past{opacity:.5}
+  .dl .when{flex:1;min-width:0}
+  .dl .what{font-weight:700;font-size:15px}
+  .dl .sub{font-size:12.5px;color:var(--sub)}
+  .count{
+    flex:none;text-align:center;border-radius:12px;padding:8px 12px;min-width:76px;
+    background:var(--bg);border:1px solid var(--line);
+  }
+  .count b{display:block;font-size:17px;font-weight:900;line-height:1.2}
+  .count span{font-size:11px;color:var(--sub);font-weight:700}
+  .count.hot{background:var(--urgent-bg);border-color:transparent;color:var(--urgent)}
+  .count.hot span{color:var(--urgent)}
+  .count.warm{background:var(--soon-bg);border-color:transparent;color:var(--soon)}
+  .count.warm span{color:var(--soon)}
+
+  /* 共通の県フィルタ（締切・大会一覧の両方に効く） */
+  .filters{display:flex;gap:4px;margin-top:6px}
+  .filters button{
+    flex:1;font:inherit;font-size:13px;font-weight:700;cursor:pointer;
+    min-height:40px;padding:7px 2px;border-radius:999px;white-space:nowrap;
+    border:1.5px solid var(--line);background:var(--card);color:var(--sub);
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  }
+  .filters button .dot{width:8px;height:8px;border-radius:50%;background:var(--fc,var(--sub));flex:none}
+  .filters button.f-okayama{--fc:var(--okayama)} .filters button.f-kagawa{--fc:var(--kagawa)}
+  .filters button.f-tottori{--fc:var(--tottori)} .filters button.f-tokushima{--fc:var(--tokushima)}
+  .filters button.f-osaka{--fc:var(--osaka)} .filters button.f-hiroshima{--fc:var(--hiroshima)} .filters button.f-official{--fc:var(--official)}
+  .filters button.f-all{flex:.75}
+  .filters button.f-okayama,.filters button.f-kagawa,.filters button.f-tottori,
+  .filters button.f-tokushima,.filters button.f-osaka,.filters button.f-hiroshima{flex:.9}
+  .filters button.f-official{flex:1.6}
+  .filters button[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+  .filters button[aria-pressed="true"]:not(.f-all){background:var(--fc);border-color:var(--fc);color:#fff}
+  .filters button[aria-pressed="true"]:not(.f-all) .dot{background:#fff}
+  @media(prefers-color-scheme:dark){
+    .filters button[aria-pressed="true"]:not(.f-all){color:#0e1220}
+    .filters button[aria-pressed="true"]:not(.f-all) .dot{background:#0e1220}
+  }
+  @media(max-width:420px){.filters button{font-size:11px;gap:3px;padding:7px 0}.filters button .dot{width:6px;height:6px}}
+  .chip.small{font-size:11px;padding:2px 8px;margin-bottom:5px}
+  .filters button:focus-visible,a:focus-visible,.dl:focus-visible,.mark:focus-visible,
+  .cal-item:focus-visible,.month-tabs button:focus-visible,.to-top-link:focus-visible,
+  .status-filters button:focus-visible{
+    outline:3px solid var(--kagawa);outline-offset:2px;
+  }
+
+  /* ステータス絞り込み（大会一覧セクション内だけ・1行） */
+  .status-filters{display:flex;gap:4px;margin:10px 0 2px}
+  .status-filters button{
+    flex:1;min-width:0;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;
+    min-height:38px;padding:7px 2px;border-radius:999px;white-space:nowrap;
+    border:1.5px solid var(--line);background:var(--card);color:var(--sub);
+  }
+  .status-filters button[data-status="all"]{flex:.85}
+  .status-filters button[data-status="open"]{flex:.9}
+  .status-filters button[data-status="before"]{flex:1.85}
+  .status-filters button[data-status="undecided"]{flex:1.15}
+  .status-filters button[data-status="regular"]{flex:1.15}
+  .status-filters button[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+  .status-filters button[data-status="open"][aria-pressed="true"]{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+  .status-filters button[data-status="before"][aria-pressed="true"]{background:var(--soon-bg);color:var(--soon);border-color:var(--soon)}
+  .status-filters button[data-status="undecided"][aria-pressed="true"]{background:var(--bg);color:var(--ink);border-color:var(--sub)}
+  .status-filters button[data-status="regular"][aria-pressed="true"]{background:var(--gold-bg);color:var(--gold);border-color:var(--gold)}
+  @media(max-width:420px){.status-filters button{font-size:11px;letter-spacing:-.02em}}
+
+  /* 月ごとのグループ見出し（スクロール時に上部へ張り付く） */
+  .month-group{margin-top:24px}
+  .month-group:first-child{margin-top:6px}
+  .month-head{
+    position:sticky;top:114px;z-index:40;
+    display:flex;align-items:center;gap:10px;
+    margin:0 0 12px;padding:8px 2px;
+    background:var(--bg);border-bottom:2px solid var(--line);
+    font-size:17px;font-weight:900;
+  }
+  .month-head .cnt{
+    font-size:12px;font-weight:900;color:var(--sub);
+    background:var(--card);border:1px solid var(--line);
+    padding:2px 10px;border-radius:999px;
+  }
+
+  /* Tournament cards */
+  .cards{display:grid;gap:14px}
+  @media(min-width:720px){.cards{grid-template-columns:1fr 1fr}}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:18px;position:relative;overflow:hidden;
+    display:flex;flex-direction:column;gap:10px;
+    scroll-margin-top:168px;
+  }
+  .card.flash{animation:cardFlash 2.2s ease}
+  @keyframes cardFlash{
+    0%,55%{box-shadow:0 0 0 3px var(--urgent),var(--shadow)}
+    100%{box-shadow:var(--shadow)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .card.flash{animation:none;outline:3px solid var(--urgent);outline-offset:-1px}
+  }
+  .card::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--pref,var(--line))}
+  .card.p-okayama{--pref:var(--okayama)} .card.p-kagawa{--pref:var(--kagawa)}
+  .card.p-tottori{--pref:var(--tottori)} .card.p-tokushima{--pref:var(--tokushima)}
+  .card.p-osaka{--pref:var(--osaka)} .card.p-hiroshima{--pref:var(--hiroshima)} .card.p-official{--pref:var(--official)}
+  .card.p-unknown{--pref:var(--sub)}
+  .card-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .status{font-size:11.5px;font-weight:900;padding:3px 9px;border-radius:999px}
+  .st-open{background:var(--ok-bg);color:var(--ok)}
+  .st-before{background:var(--soon-bg);color:var(--soon)}
+  .st-undecided{background:var(--bg);color:var(--sub);border:1px solid var(--line)}
+  .st-soon{background:var(--urgent-bg);color:var(--urgent)}
+  .st-regular{background:var(--gold-bg);color:var(--gold)}
+  .st-closed{background:var(--bg);color:var(--sub);border:1px solid var(--line)}
+  .card h4{margin:0;font-size:17.5px;font-weight:900;line-height:1.35}
+  .date-line{font-weight:700;font-size:15px}
+  .date-line .rel{font-size:12px;font-weight:900;color:var(--urgent);margin-left:8px}
+  .meta{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13.5px}
+  .meta dt{color:var(--sub);font-weight:700;white-space:nowrap}
+  .meta dd{margin:0}
+  .prize{
+    background:var(--gold-bg);border-radius:10px;padding:10px 12px;font-size:13.5px;
+  }
+  .prize b{color:var(--gold);font-size:12px;letter-spacing:.08em;display:block;margin-bottom:2px}
+  .entry{font-size:13.5px}
+  .entry b{color:var(--sub);font-size:12px;letter-spacing:.08em;display:block;margin-bottom:2px}
+  .remarks{
+    background:var(--bg);border:1px solid var(--line);border-radius:10px;
+    padding:10px 12px;font-size:13.5px;
+  }
+  .remarks b{color:var(--sub);font-size:12px;letter-spacing:.08em;display:block;margin-bottom:2px}
+  .link-pending{
+    display:flex;align-items:center;justify-content:center;min-height:44px;
+    padding:10px 20px;border-radius:12px;margin-top:4px;
+    border:1.5px dashed var(--line);color:var(--sub);
+    font-weight:900;font-size:14px;text-align:center;
+  }
+  .entry-btn{
+    display:flex;width:100%;align-items:center;justify-content:center;gap:6px;
+    min-height:44px;padding:10px 20px;border-radius:12px;margin-top:4px;
+    background:var(--accent);color:var(--bg);font-weight:900;font-size:15px;text-decoration:none;
+  }
+  .host{font-size:12.5px;color:var(--sub);margin-top:auto}
+  .empty{color:var(--sub);font-size:14px;padding:20px 4px}
+  .deadlines .empty,.cards .empty{grid-column:1/-1}
+
+  /* Calendar */
+  .month-tabs{
+    display:flex;gap:4px;margin-bottom:12px;padding:5px;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);
+  }
+  .month-tabs button{
+    flex:1;font:inherit;font-size:14px;font-weight:900;cursor:pointer;
+    min-height:46px;padding:8px 2px;border-radius:10px;
+    border:none;background:transparent;color:var(--sub);white-space:nowrap;
+  }
+  .month-tabs button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+  @media(max-width:420px){.month-tabs button{font-size:13px}}
+  .cal{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:12px;
+  }
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .cal-grid .dow{text-align:center;font-size:11.5px;font-weight:900;color:var(--sub);padding:4px 0}
+  .cal-grid .dow.sun{color:var(--urgent)} .cal-grid .dow.sat{color:var(--kagawa)}
+  .day{
+    min-height:64px;border-radius:10px;padding:5px 6px;font-size:12px;
+    background:var(--bg);display:flex;flex-direction:column;gap:3px;overflow:hidden;
+  }
+  @media(max-width:520px){.day{min-height:56px;padding:4px}}
+  .day.out{opacity:.35}
+  .day.has-event{cursor:pointer}
+  .day.today{outline:2.5px solid var(--urgent);outline-offset:-2.5px;background:var(--urgent-bg)}
+  .day .num{font-weight:900;font-size:13px}
+  .day.sun .num{color:var(--urgent)} .day.sat .num{color:var(--kagawa)}
+  .today-label{
+    font-size:9.5px;font-weight:900;line-height:1.4;padding:0 5px;border-radius:999px;
+    background:var(--urgent);color:#fff;vertical-align:2px;margin-left:4px;
+  }
+  @media(prefers-color-scheme:dark){.today-label{color:#0e1220}}
+  .mark{
+    font:inherit;font-size:10px;font-weight:700;line-height:1.35;border-radius:5px;
+    padding:3px 4px;color:#fff;word-break:break-all;text-align:left;
+    border:none;width:100%;
+  }
+  button.mark{cursor:pointer}
+  @media(prefers-color-scheme:dark){.mark{color:#0e1220}}
+  .mark.m-okayama{background:var(--okayama)} .mark.m-kagawa{background:var(--kagawa)}
+  .mark.m-tottori{background:var(--tottori)} .mark.m-tokushima{background:var(--tokushima)}
+  .mark.m-osaka{background:var(--osaka)} .mark.m-hiroshima{background:var(--hiroshima)} .mark.m-official{background:var(--official)}
+  .mark.m-deadline{background:var(--card);color:var(--urgent);border:1.5px dashed var(--urgent)}
+  @media(prefers-color-scheme:dark){.mark.m-deadline{color:var(--urgent)}}
+  .cal-legend{
+    display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--sub);
+    margin-top:12px;align-items:center;
+  }
+  .cal-legend .lg{display:inline-flex;align-items:center;gap:6px}
+  .lg-swatch{
+    display:inline-block;font-size:10px;font-weight:900;line-height:1.4;
+    padding:2px 7px;border-radius:5px;
+  }
+  .lg-event{background:var(--accent);color:var(--bg)}
+  .lg-deadline{background:var(--card);color:var(--urgent);border:1.5px dashed var(--urgent)}
+  .lg-today{border:2.5px solid var(--urgent);color:var(--urgent);background:var(--urgent-bg)}
+  .cal-hint{font-size:12px;color:var(--sub);margin:10px 0 0;font-weight:700}
+  .cal-list{margin-top:14px;display:grid;gap:8px}
+  .cal-item{
+    display:flex;gap:10px;align-items:baseline;background:var(--card);
+    border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;
+    width:100%;font:inherit;color:var(--ink);text-align:left;
+  }
+  button.cal-item{cursor:pointer}
+  .cal-item .chev{margin-left:auto;color:var(--sub);font-weight:900}
+  .cal-item .d{font-weight:900;white-space:nowrap}
+  .cal-item .tag{font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .tag-event{background:var(--ok-bg);color:var(--ok)}
+  .tag-deadline{background:var(--urgent-bg);color:var(--urgent)}
+
+  /* Watchlist */
+  .watch{display:grid;gap:10px}
+  @media(min-width:640px){.watch{grid-template-columns:1fr 1fr}}
+  .w{
+    background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:14px 16px;
+  }
+  .w h3{margin:6px 0 4px;font-size:15.5px;font-weight:900}
+  .w p{margin:0;font-size:13px;color:var(--sub)}
+
+  /* トップへ戻る */
+  .to-top-link{
+    display:inline-flex;align-items:center;gap:6px;margin-top:10px;
+    min-height:44px;padding:10px 18px;border-radius:999px;
+    border:1.5px solid var(--line);background:var(--card);
+    color:var(--ink);font-weight:900;font-size:14px;text-decoration:none;
+  }
+
+  footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px;font-size:12.5px;color:var(--sub)}
+  footer p{margin:0 0 6px}
+
+  /* entries-badge */
+  .entries{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--soon-bg);color:var(--soon);font-size:13px}
+  .entries b{margin-right:8px}
+  .entries.over{background:var(--urgent-bg);color:var(--urgent)}
+  .entries.few{background:var(--soon-bg);color:var(--soon)}
+  .entries.open{background:var(--ok-bg);color:var(--ok)}
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+  <div class="topbar">
+    <nav class="toc" aria-label="目次">
+      <a href="#sec-deadlines" data-toc="sec-deadlines">締切が近い大会</a>
+      <a href="#sec-list" data-toc="sec-list">大会一覧</a>
+      <a href="#sec-calendar" data-toc="sec-calendar">カレンダー</a>
+      <a href="#sec-watch" data-toc="sec-watch">次回発表待ち</a>
+    </nav>
+    <div class="filters" id="filters" role="group" aria-label="県で絞り込み（締切が近い大会と大会一覧に共通）"></div>
+  </div>
+  <header>
+    <div class="kicker">POKÉMON CARD GAME ・ 自主大会</div>
+    <h1>自主大会ボード</h1>
+    <div class="head-meta">
+      <span>対象エリア：岡山・香川・鳥取・徳島・大阪・広島</span>
+      <span>／</span>
+      <span>最終更新：2026年12月17日</span>
+    </div>
+    <div class="legend" aria-label="県の色分け">
+      <span class="chip c-okayama"><span class="dot"></span>岡山</span>
+      <span class="chip c-kagawa"><span class="dot"></span>香川</span>
+      <span class="chip c-tottori"><span class="dot"></span>鳥取</span>
+      <span class="chip c-tokushima"><span class="dot"></span>徳島</span>
+      <span class="chip c-osaka"><span class="dot"></span>大阪</span>
+      <span class="chip c-hiroshima"><span class="dot"></span>広島</span>
+      <span class="chip c-official"><span class="dot"></span>公式・参考</span>
+    </div>
+  </header>
+
+  <section id="sec-deadlines" aria-labelledby="h-deadline">
+    <h2 id="h-deadline">締切が近い大会 <span class="en">DEADLINES</span></h2>
+    <p class="sec-note">今後3週間以内のエントリー開始・締切を大会データから自動で集め、県ごとに分け、各県内は近い順に表示しています。タップすると大会カードへ移動します。上の県フィルタで絞り込めます。</p>
+    <div class="deadlines" id="deadlines"></div>
+  </section>
+
+  <section id="sec-list" aria-labelledby="h-list">
+    <h2 id="h-list">大会一覧 <span class="en">TOURNAMENTS</span></h2>
+    <div class="status-filters" id="status-filters" role="group" aria-label="ステータスで絞り込み（大会一覧のみ）"></div>
+    <p class="sec-note">上位賞品がある大会を、月ごとに開催日順で掲載しています（公式大会は参考枠）。上の県フィルタとステータスの両方で絞り込めます。</p>
+    <div id="cards"></div>
+  </section>
+
+  <section id="sec-calendar" aria-labelledby="h-cal">
+    <h2 id="h-cal">カレンダー <span class="en">CALENDAR</span></h2>
+    <p class="sec-note">月を選ぶとその月のカレンダーに切り替わります。大会名をタップすると大会カードへ移動します。</p>
+    <div class="month-tabs" id="month-tabs" role="group" aria-label="月を選ぶ"></div>
+    <div class="cal">
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="cal-legend" aria-label="カレンダーの凡例">
+        <span class="lg"><span class="lg-swatch lg-event">● 大会名</span>開催日（県の色）</span>
+        <span class="lg"><span class="lg-swatch lg-deadline">締 大会名</span>エントリー締切</span>
+        <span class="lg"><span class="lg-swatch lg-deadline">開 大会名</span>エントリー開始</span>
+        <span class="lg"><span class="lg-swatch lg-today">今日</span>今日の日付</span>
+      </div>
+      <p class="cal-hint">大会名・締切をタップ → 大会カードへ移動します</p>
+    </div>
+    <div class="cal-list" id="cal-list"></div>
+  </section>
+
+  <section id="sec-watch" aria-labelledby="h-watch">
+    <h2 id="h-watch">次回発表待ち <span class="en">WATCHLIST</span></h2>
+    <p class="sec-note">次回開催の告知が出ていない大型大会です。発表され次第、大会一覧へ移します。</p>
+    <div class="watch" id="watch"></div>
+  </section>
+
+  <footer>
+    <p>掲載内容は2026年12月17日時点で主催者・公式の告知を確認したものです。定員・景品・エントリー方法は変更される場合があるため、エントリー前に各大会の告知をご確認ください。</p>
+    <p>エントリー手続きは各自でお願いします。開始・締切の通知とリマインドはDiscordで行います。</p>
+    <a class="to-top-link" href="#top" data-to-top>↑ トップへ戻る</a>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   データ（差し替えはここだけ）
+   pref: okayama / kagawa / tottori / tokushima / osaka / hiroshima / official（公式・参考）
+         県の並び順は 岡山→香川→鳥取→徳島→大阪→広島→公式・参考 で統一
+ openAt / closeAt: エントリー開始・締切（ISO）。締切セクションとカレンダーはここから自動生成
+         unknown（県未確認。「全部」でのみ表示）
+   date: 開催日 "YYYY-MM-DD"（定例は null）
+   status: open=受付中 / before=エントリー開始前 / undecided=詳細未発表
+           soon=開催直前 / regular=定例開催中 / closed=応募終了
+   ============================================================ */
+var TOURNAMENTS = [
+  {
+    id: "t-medal-gp",
+    name: "30thスペシャルメダルグランプリ",
+    pref: "official", prefLabel: "香川・公式",
+    date: "2026-12-18", dateLabel: "2026年12月18日（金）18:00",
+    venue: "竜星の嵐 高松店（香川県）",
+    format: "個人戦", capacity: "32名", fee: "500円",
+    prize: "優勝：スペシャルメダル＋プロモ3パック／準優勝：プロモ3パック／参加賞：プロモ4パック",
+    entry: "エントリー方法はジムにより異なります",
+    host: "公式イベント（参考枠）", status: "soon",
+    note: "エントリー方法はジムにより異なる。香川では12月時点で4店開催とされるが他3店は未確認。"
+  },
+  {
+    id: "t-kenkyu-3",
+    name: "第3回 研究発表会",
+    pref: "hiroshima", prefLabel: "広島",
+    date: "2026-12-19", dateLabel: "2026年12月19日（土）12:00〜",
+    venue: "レプトントレカ海田店（広島県安芸郡海田町）",
+    format: "個人戦（予選スイス5回戦＋上位6名決勝トーナメント）", capacity: "24名", fee: "500円",
+    prize: "優勝：ハドウシーカー1BOX／準優勝：カードセット2種／ベスト4：カードセット1種",
+    entry: "Tonamel。2026年11月7日（土）12:00開始、12月19日（土）11:30締切",
+    openAt: "2026-11-07T12:00:00+09:00", closeAt: "2026-12-19T11:30:00+09:00",
+    url: "https://tonamel.com/competition/s5wMT",
+    host: "ユラ", status: "soon",
+    entries: {label: "13/24人（残り11人）（12/17 18:15時点）", state: "open"},
+    note: "受付11:30〜12:00。オーガナイザーイベント派生の自主大会。小規模だが優勝1BOX。"
+  },
+  {
+    id: "t-ra-6",
+    name: "第6回ら杯",
+    pref: "hiroshima", prefLabel: "広島",
+    date: "2026-12-20", dateLabel: "2026年12月20日（日）11:00〜",
+    venue: "BOOKOFF SUPER BAZAAR54号広島八木店（広島市安佐南区）",
+    format: "個人戦（予選スイス＋上位16名決勝トーナメント）", capacity: "64名", fee: "1,000円",
+    prize: "優勝：30th CELEBRATION 1BOX／準優勝：10パック／ベスト4：5パック／ベスト8：2パック／参加賞：ブックオフ200円分商品券",
+    entry: "Tonamel。2026年11月21日（土）19:00開始、12月20日（日）10:00締切",
+    openAt: "2026-11-21T19:00:00+09:00", closeAt: "2026-12-20T10:00:00+09:00",
+    url: "https://tonamel.com/competition/8Xu9O",
+    host: "ら杯", status: "open",
+    entries: {label: "54/64人（残り10人）（12/17 18:15時点）", state: "few"},
+    note: "受付10:10〜10:40。サイドイベントあり。予選回数は本文5回戦・タイムテーブル6回戦と食い違いあり。"
+  },
+  {
+    id: "t-oto-pick",
+    name: "全員もらえる！16景品ピック争奪戦",
+    pref: "tokushima", prefLabel: "徳島",
+    date: "2026-12-20", dateLabel: "2026年12月20日（日）14:00〜",
+    venue: "TRADING CARD SHOP OTO（徳島県鳴門市）",
+    format: "個人戦", capacity: "16名", fee: "1,000円",
+    prize: "16種の景品を1位から順にピック（全員に景品あり）",
+    entry: "Tonamel（開始・締切は確認中）",
+    url: "https://tonamel.com/competition/CBqkl",
+    host: "TRADING CARD SHOP OTO", status: "open",
+    entries: {label: "1/16人（残り15人）（12/17 18:15時点）", state: "open"},
+    note: "受付13:30〜。最低催行10名。小規模の店舗大会。ら杯（広島）と同日開催。"
+  },
+  {
+    id: "t-scramble-solo",
+    name: "スクランブルバトル香川 ソロバトル",
+    pref: "official", prefLabel: "香川・公式",
+    date: "2026-12-26", dateLabel: "2026年12月26日（土）9:30〜19:30",
+    venue: "サンメッセ香川（香川県）",
+    format: "個人戦", capacity: "確認中", fee: "無料",
+    prize: "参加賞：エネルギー2枚／4勝で敢闘賞／7勝で全勝賞",
+    entry: "事前抽選は終了。大会登録は2026年12月25日（金）14:00まで",
+    closeAt: "2026-12-25T14:00:00+09:00", closeLabel: "大会登録締切",
+    url: "https://players.pokemon-card.com/event/detail/1169590/0/0/20261226/0", urlLabel: "公式ページで確認",
+    host: "公式イベント（参考枠）", status: null,
+    note: "大会登録は12/25 14:00まで（スマホ必須）。最終入場15:00。"
+  },
+  {
+    id: "t-haretsu-dx-1226",
+    name: "ハレツーバトルDX",
+    pref: "okayama", prefLabel: "岡山",
+    date: "2026-12-26", dateLabel: "2026年12月26日（土）13:00〜18:00",
+    venue: "晴れる屋2岡山店",
+    format: "個人戦", capacity: "32名", fee: "1,000円",
+    prize: "全勝：5,000pt／4勝：3,000pt／3勝：1,000pt／参加賞：1パック（店舗ポイント制）",
+    entry: "Tonamel先着。2026年11月21日（土）20:00開始、12月26日（土）13:00締切",
+    openAt: "2026-11-21T20:00:00+09:00", closeAt: "2026-12-26T13:00:00+09:00",
+    url: "https://tonamel.com/competition/UtnT3",
+    host: "晴れる屋2岡山店", status: "open",
+    note: "受付12:00〜13:00、スイス5回戦。スクランブルバトル香川ソロ・ふんわリーグ（広島）と同日開催。"
+  },
+  {
+    id: "t-funwa",
+    name: "ふんわリーグ",
+    pref: "hiroshima", prefLabel: "広島",
+    date: "2026-12-26", dateLabel: "2026年12月26日（土）13:00〜",
+    venue: "お宝バンク（広島県）",
+    format: "個人戦", capacity: "確認中", fee: "確認中",
+    prize: "優勝：選べる2BOX、参加賞・ランダム賞あり",
+    entry: "Tonamel（開始・締切は確認中）",
+    url: "https://tonamel.com/competition/duS4I",
+    host: "お宝バンク", status: "open",
+    note: "スクランブルバトル香川ソロ・ハレツーバトルDXと同日開催。参加費・定員・締切は確認中。"
+  },
+  {
+    id: "t-scramble-trio",
+    name: "スクランブルバトル香川 トリオバトル",
+    pref: "official", prefLabel: "香川・公式",
+    date: "2026-12-27", dateLabel: "2026年12月27日（日）9:30〜19:30",
+    venue: "サンメッセ香川（香川県）",
+    format: "3人チーム戦", capacity: "確認中", fee: "無料",
+    prize: "参加賞：エネルギー2枚／4勝で敢闘賞／7勝で全勝賞",
+    entry: "個人参加枠の追加先着は2026年12月27日（日）8:00まで（空席が出た場合のみ）",
+    closeAt: "2026-12-27T08:00:00+09:00", closeLabel: "トリオ個人枠 締切",
+    url: "https://players.pokemon-card.com/event/detail/1169592/0/0/20261227/0", urlLabel: "公式ページで確認",
+    host: "公式イベント（参考枠）", status: null,
+    note: "大会登録は12/25 14:00まで（スマホ必須）。最終入場15:00。"
+  },
+  {
+    id: "t-team-ichijo-2",
+    name: "第2回チーム一条杯 韓国チーム戦ルール編",
+    pref: "hiroshima", prefLabel: "広島",
+    date: "2026-12-27", dateLabel: "2026年12月27日（日）11:00〜",
+    venue: "ストレージワン広島店（広島市南区）",
+    format: "3人チーム戦（Team Masters Seoulルール、予選スイス5回戦＋上位15チーム本選）",
+    capacity: "30チーム（90名）", fee: "1,500円／人",
+    prize: "優勝：6BOX／2位：3BOX／3位：1BOX／4位：15パック／5〜8位：3パック（予定、人数により変更あり）",
+    entry: "Tonamel。2026年11月23日（月）20:00開始、12月26日（土）23:00締切",
+    openAt: "2026-11-23T20:00:00+09:00", closeAt: "2026-12-26T23:00:00+09:00",
+    url: "https://tonamel.com/competition/lrfhk",
+    host: "チーム一条", status: "open",
+    entries: {label: "18/30チーム（残り12チーム）（12/17 18:15時点）", state: "open"},
+    note: "Team Masters Seoulのルール採用で、チーム内で同名ポケモンの重複使用不可。3人そろってのエントリーと代表者X ID登録が必須。受付10:15〜11:00。ビンゴ大会あり。参加費は詳細欄1人1,500円だがTonamel表示欄は¥1,000で食い違いあり。"
+  },
+  {
+    id: "t-awa-kizuna-12",
+    name: "第十二回阿波絆杯",
+    pref: "tokushima", prefLabel: "徳島",
+    date: "2026-12-29", dateLabel: "2026年12月29日（火）9:00〜",
+    venue: "ビデオ100藍住店（徳島県板野郡藍住町）",
+    format: "3人チーム戦（予選スイス6回戦＋上位8チーム決勝トーナメント）",
+    capacity: "52チーム（156名）", fee: "2,000円／人（1チーム6,000円）",
+    prize: "優勝：6BOX／2位：4BOX／3位：3BOX／4位：1BOX／ベスト8：15パック（いずれも1チームあたり）",
+    entry: "Tonamel先着。2026年10月16日（金）20:00開始、12月27日（日）20:00締切",
+    openAt: "2026-10-16T20:00:00+09:00", closeAt: "2026-12-27T20:00:00+09:00",
+    url: "https://tonamel.com/competition/MRZEp",
+    host: "COOLKID", status: "open",
+    entries: {label: "56/52チーム・定員超過（12/17 18:15時点）", state: "over"},
+    note: "徳島最大規模。ゲストチーム（ベンズマン、深瀬風歩、やす）に挑戦できる。サイドイベントBOX争奪戦（500円）、抽選・じゃんけん大会あり。受付9:00〜10:00。参加確定はエントリー順で、定員超過分はキャンセル待ち繰り上がり。"
+  },
+  {
+    id: "t-asagaeri-mini",
+    name: "ミニASAGAERI杯",
+    pref: "hiroshima", prefLabel: "広島",
+    date: "2026-12-29", dateLabel: "2026年12月29日（火）",
+    venue: "トレジャーコレクション楽々園店（広島県）",
+    format: "個人戦", capacity: "確認中", fee: "500円",
+    prize: "上位賞あり（内容未確認）",
+    entry: "Tonamel。2026年11月29日（日）20:00開始（締切は確認中）",
+    openAt: "2026-11-29T20:00:00+09:00",
+    url: "https://tonamel.com/competition/U2rGO",
+    host: "ASAGAERI", status: "open",
+    note: "年末のミニ大会。阿波絆杯（徳島）と同日開催。参加費はTonamel本文500円（表示欄1,000円と差異あり）。"
+  },
+  {
+    id: "t-fukutsu",
+    name: "ふくつのこころ",
+    pref: "okayama", prefLabel: "岡山",
+    date: "2026-12-30", dateLabel: "2026年12月30日（水）10:40〜",
+    venue: "オレタン岡山店（岡山県）",
+    format: "個人戦オープン（予選スイス6回戦＋トーナメント）", capacity: "64名", fee: "500円",
+    prize: "優勝：1BOX／準優勝：15パック／ベスト4以下：新弾パック等、参加賞あり",
+    entry: "Tonamel。2026年11月22日（日）22:00開始、12月30日（水）10:40締切",
+    openAt: "2026-11-22T22:00:00+09:00", closeAt: "2026-12-30T10:40:00+09:00",
+    url: "https://tonamel.com/competition/SDdJg",
+    host: "佐々木加幸", status: "open",
+    entries: {label: "57/64人（残り7人）（12/17 18:15時点）", state: "few"},
+    note: "第20回ふくつのこころ対戦会オープン。受付9:30〜10:35。じゃんけん大会あり。まんぷく杯（大阪）と同日開催。"
+  },
+  {
+    id: "t-manpuku",
+    name: "まんぷく杯ランダム3人チーム戦",
+    pref: "osaka", prefLabel: "大阪",
+    date: "2026-12-30", dateLabel: "2026年12月30日（水）13:00〜",
+    venue: "トイコンブ高槻店（大阪府高槻市）",
+    format: "ランダム3人チーム戦（個人エントリー、毎試合抽選で組み合わせ、予選スイス7回戦・決勝なし）",
+    capacity: "120名", fee: "1,000円",
+    prize: "優勝・準優勝：準備中／ベスト4・ベスト8：サプライズ（内容未確認）",
+    entry: "Tonamel。2026年11月17日（火）12:00開始、12月30日（水）8:00締切",
+    openAt: "2026-11-17T12:00:00+09:00", closeAt: "2026-12-30T08:00:00+09:00",
+    url: "https://tonamel.com/competition/LUbjS",
+    host: "NEXT", status: "open",
+    note: "受付12:00〜13:00。自分で組んだチームでの参加は不可。ふくつのこころ（岡山）と同日開催。"
+  },
+  {
+    id: "t-haretsu-dx-0102",
+    name: "ハレツーバトルDX",
+    pref: "okayama", prefLabel: "岡山",
+    date: "2027-01-02", dateLabel: "2027年1月2日（土）13:00〜",
+    venue: "晴れる屋2岡山店",
+    format: "個人戦", capacity: "32名", fee: "1,000円",
+    prize: "全勝：5,000pt／4勝：3,000pt／3勝：1,000pt／参加賞：1パック（店舗ポイント制）",
+    entry: "Tonamel先着。2026年11月21日（土）20:00開始、2027年1月2日（土）13:00締切",
+    openAt: "2026-11-21T20:00:00+09:00", closeAt: "2027-01-02T13:00:00+09:00",
+    url: "https://tonamel.com/competition/B7DCa",
+    host: "晴れる屋2岡山店", status: "open",
+    note: "受付12:00〜13:00、スイス5回戦。12月26日（土）にも同じ会場で開催。"
+  },
+  {
+    id: "t-phantom-diver",
+    name: "ファントムダイバー最強決定戦",
+    pref: "tottori", prefLabel: "鳥取",
+    date: "2027-01-03", dateLabel: "2027年1月3日（日）",
+    venue: "カードボックスアリオン皆生店（鳥取県米子市）",
+    format: "個人戦（ドラパルトex限定の特殊レギュレーション）", capacity: "32名", fee: "500円",
+    prize: "上位賞あり（内容未確認）",
+    entry: "Tonamel（開始・締切は確認中）",
+    url: "https://tonamel.com/competition/lAerr",
+    host: "えってぃ", status: "open",
+    note: "ドラパルトexを使用する特殊ルール大会。"
+  },
+  {
+    id: "t-daianji-arigato",
+    name: "大安寺 ずっと、ありがとう。",
+    pref: "okayama", prefLabel: "岡山",
+    date: "2027-01-09", dateLabel: "2027年1月9日（土）10:00〜",
+    venue: "TSUTAYA大安寺店（岡山市）",
+    format: "ガンスリンガー形式＋複合イベント（メモリーゲーム、BO3等）", capacity: "100名", fee: "500円",
+    prize: "ポイント抽選によるオリパ、40ポイントで特別賞（内容未確認）",
+    entry: "Tonamel（人数把握用）。2026年12月13日（日）15:00開始、2027年1月9日（土）10:00締切",
+    openAt: "2026-12-13T15:00:00+09:00", closeAt: "2027-01-09T10:00:00+09:00",
+    url: "https://tonamel.com/competition/I36WP",
+    host: "あーか・がく・佐々木加幸ほか", status: "open",
+    note: "お祭り形式のイベントで、順位制の上位賞とは異なる景品方式。出入り自由、デッキ変更可。"
+  },
+  {
+    id: "t-bashael-vol6",
+    name: "バシャエル杯vol.6 チーム戦",
+    pref: "okayama", prefLabel: "岡山",
+    date: "2027-01-10", dateLabel: "2027年1月10日（日）10:00〜",
+    venue: "オレたん岡山本店（岡山県）",
+    format: "3人チーム戦（予選5回戦・8チームトナメ）",
+    capacity: "32チーム（エントリー42/32・定員超過）", fee: "6,000円／チーム",
+    prize: "優勝：オレタン商品券20,000円×3、準優勝：15,000円×3、3位：7,000円×3、4位：3,000円×3、ベスト8：1,000円×3",
+    entry: "Tonamel。2026年12月5日（土）20:00開始、2027年1月10日（日）23:59締切",
+    openAt: "2026-12-05T20:00:00+09:00", closeAt: "2027-01-10T23:59:00+09:00",
+    url: "https://tonamel.com/competition/DA02L",
+    host: "きんちゃん・くまぴょん", status: "open",
+    entries: {label: "42/32チーム・定員超過（12/17 14:25時点）", state: "over"},
+    note: "受付10:00〜10:45。参加費はチーム全員そろった後に代表が封筒で提出。当日キャンセルは9:30まで。いちげきのほうこう杯第40回（大阪）と同日開催。参加確定はエントリー順で、定員超過分はキャンセル待ち繰り上がり。"
+  },
+  {
+    id: "t-ichigeki-hoko-40",
+    name: "第40回いちげきのほうこう杯",
+    pref: "osaka", prefLabel: "大阪",
+    date: "2027-01-10", dateLabel: "2027年1月10日（日）12:30〜",
+    venue: "カード王心斎橋店（大阪府）",
+    format: "個人戦（予選スイス6回戦＋決勝トーナメント4回戦）", capacity: "64名", fee: "1,000円",
+    prize: "優勝：新弾1BOX＋30th CELEBRATION1BOX＋プレイマット／準優勝：1BOX＋プレイマット／4位：15パック／8位：7パック、ランダム賞あり",
+    entry: "Tonamel。2026年12月5日（土）21:00開始、2027年1月10日（日）21:00締切",
+    openAt: "2026-12-05T21:00:00+09:00", closeAt: "2027-01-10T21:00:00+09:00",
+    url: "https://tonamel.com/competition/TwBmb",
+    host: "いちげきのほうこう杯", status: "open",
+    note: "従来の3on3大型チーム戦から形式・会場が変更（今回は個人戦・心斎橋）。受付12:00〜12:30。バシャエル杯vol.6と同日開催。"
+  },
+  {
+    id: "t-akito-13",
+    name: "第13回あきと杯",
+    pref: "okayama", prefLabel: "岡山",
+    date: "2027-01-16", dateLabel: "2027年1月16日（土）10:00〜",
+    venue: "CARDBOX岡山駅前店（岡山県）",
+    format: "個人戦（予選6回戦・8人トナメ、サブトナメあり）",
+    capacity: "74名", fee: "1,500円",
+    prize: "1位：3箱、2位：2箱、3位：1箱、4位：10パック、ベスト8：5パック、参加賞：1パック（おそらく直近の箱）",
+    entry: "Tonamel。2026年11月13日（金）20:00開始、2027年1月16日（土）10:30締切",
+    openAt: "2026-11-13T20:00:00+09:00", closeAt: "2027-01-16T10:30:00+09:00",
+    url: "https://tonamel.com/competition/JdEyA",
+    host: "あきと", status: "open",
+    entries: {label: "77/74人・定員超過（12/17 14:25時点）", state: "over"},
+    note: "サブトナメ16人トーナメント（優勝1箱、参加費500円）。予選終了後にジャンケン大会予定。受付10:00〜10:30。予選回数はTonamel本文5回戦・スケジュール6回戦と食い違いあり。参加確定はエントリー順で、定員超過分はキャンセル待ち繰り上がり。"
+  },
+  {
+    id: "t-team-masters-seoul",
+    name: "Pokemon Team Masters 2027 in Seoul",
+    pref: "official", prefLabel: "公式・参考",
+    date: "2027-01-23", dateLabel: "2027年1月23日（土）〜24日（日）",
+    venue: "KINTEX（韓国）",
+    format: "3人チーム戦", capacity: "確認中", fee: "無料",
+    prize: "確認中",
+    entry: "事前応募は締切済み",
+    host: "公式イベント（参考枠）", status: "closed",
+    note: "応募終了。当落は未確認。"
+  },
+  {
+    id: "t-tatsujin",
+    name: "メガ・たつじんのいちげき杯（第11回記念大会）",
+    pref: "kagawa", prefLabel: "香川",
+    date: "2027-01-30", dateLabel: "2027年1月30日（土）9:00〜",
+    venue: "サン・イレブン高松（香川県）",
+    format: "個人戦（予選スイス6回戦＋決勝トーナメント、上位32名と下位33〜64名の2トーナメント）",
+    capacity: "228名", fee: "2,000円",
+    prize: "優勝：5BOX／準優勝：3BOX／ベスト4：30th CELEBRATION×1／上位32名：FUMOTEXスリーブ",
+    entry: "Tonamel。2026年12月19日（土）19:00開始、2027年1月30日（土）9:00締切",
+    openAt: "2026-12-19T19:00:00+09:00", closeAt: "2027-01-30T09:00:00+09:00",
+    url: "https://tonamel.com/competition/daRO1",
+    host: "まーと", status: "before",
+    entries: {label: "0/228人（残り228人）（12/17 18:15時点）", state: "open"},
+    note: "月蔦覇道と同日開催。受付9:00〜9:50。サイドイベントBOX争奪戦（500円、全勝でBOX）。ゲストのサイン会・ゲストチャレンジあり。"
+  },
+  {
+    id: "t-tsukitsuta",
+    name: "月蔦覇道 〜TSUTAYA Monthly Champion Road〜",
+    pref: "tottori", prefLabel: "鳥取",
+    date: "2027-01-30", dateLabel: "2027年1月30日（土）9:30受付開始",
+    venue: "TSUTAYA東福原店（米子市）",
+    format: "個人戦（予選スイス6回戦＋決勝トーナメント）", capacity: "64名", fee: "500円",
+    prize: "優勝：ニンフィアex SAR＋トロフィー／準優勝：サーナイトex SAR＋トロフィー／3位：ルカリオex SAR＋トロフィー／4位：サザンドラex SAR／じゃんけん大会優勝：最新弾1BOX",
+    entry: "Tonamel先着。2026年12月19日（土）12:00開始、2027年1月30日（土）10:15締切（受付9:30〜10:15）",
+    openAt: "2026-12-19T12:00:00+09:00", closeAt: "2027-01-30T10:15:00+09:00",
+    url: "https://tonamel.com/competition/nmAOV",
+    host: "SEGA", status: "before",
+    entries: {label: "0/64人（残り64人）（12/17 18:15時点）", state: "open"},
+    note: "メガ・たつじんのいちげき杯と同日開催。定員・開始時刻はTonamel表示（64名・12/19 12:00開始）を正として掲載（X告知の32名・20:00開始とは異なるため要確認）。"
+  },
+  {
+    id: "t-garyotensei-4",
+    name: "第4回ガリョウテンセイ杯",
+    pref: "okayama", prefLabel: "岡山",
+    date: "2027-01-31", dateLabel: "2027年1月31日（日）9:30〜",
+    venue: "TSUTAYA山陽店（岡山県）",
+    format: "個人戦（予選6回戦・8人トナメ）", capacity: "64名", fee: "1,500円",
+    prize: "優勝：3BOX／準優勝：2BOX／3位：1BOX／4位：1BOX／8位：ハドウシーカー10パック／参加賞：ハドウシーカー1パック＋主催プロモ1枚",
+    entry: "Tonamel。2026年12月27日（日）20:00開始、2027年1月31日（日）9:00締切",
+    openAt: "2026-12-27T20:00:00+09:00", closeAt: "2027-01-31T09:00:00+09:00",
+    url: "https://tonamel.com/competition/P6vI2",
+    host: "YOU", status: "before",
+    note: "受付9:30〜10:15。予選後にじゃんけん大会と抽選会あり。とつげきランディーズ杯（高松）と同日開催。"
+  },
+  {
+    id: "t-randys",
+    name: "とつげきランディーズ杯 2027,01",
+    pref: "kagawa", prefLabel: "香川",
+    date: "2027-01-31", dateLabel: "2027年1月31日（日）13:00〜",
+    venue: "UPDATE高松（香川県）",
+    format: "個人戦（予選スイス6回戦＋上位8名トーナメント）", capacity: "72名", fee: "1,000円",
+    prize: "優勝：ハドウシーカー2BOX＋30th CELEBRATION1BOX／準優勝：ハドウシーカー1BOX＋30th CELEBRATION1BOX／3位：30th CELEBRATION1BOX／4〜8位：シングルカード選択",
+    entry: "Tonamel。2026年12月5日（土）17:00開始、2027年1月31日（日）14:00締切",
+    openAt: "2026-12-05T17:00:00+09:00", closeAt: "2027-01-31T14:00:00+09:00",
+    url: "https://tonamel.com/competition/VF5o1",
+    host: "とつげきランディーズ杯", status: "open",
+    note: "受付12:00〜13:00。じゃんけん大会とガンスリンガー形式のサイドイベントあり。ガリョウテンセイ杯（岡山）と同日開催。"
+  },
+  {
+    id: "t-benz-cup",
+    name: "ベンズカップ",
+    pref: "okayama", prefLabel: "岡山",
+    date: "2027-02-06", dateLabel: "2027年2月6日（土）10:00〜",
+    venue: "オレたん岡山本店（岡山県）",
+    format: "個人戦（予選6回戦・16人トナメ）",
+    capacity: "102名（エントリー287/102・定員超過）", fee: "2,000円",
+    prize: "優勝：最新弾5BOX＋30th 1BOX＋チャンピオンプレイマット、準優勝：最新弾3BOX＋30th 1BOX、3位：最新弾2BOX＋30th 1BOX、参加賞：逆鱗SHIELD・スリーブ",
+    entry: "Tonamel。2026年12月1日（火）20:00開始、2027年2月6日（土）9:00締切",
+    openAt: "2026-12-01T20:00:00+09:00", closeAt: "2027-02-06T09:00:00+09:00",
+    url: "https://tonamel.com/competition/PDQRX",
+    host: "ベンズマン", status: "open",
+    entries: {label: "287/102人・定員超過（12/17 14:25時点）", state: "over"},
+    note: "任意マリガン制度あり（1対戦1回まで）。サイドイベント：BOX争奪戦32人トーナメント（参加費500円）。受付10:00〜10:50。参加確定はエントリー順で、定員超過分はキャンセル待ち繰り上がり。"
+  },
+  {
+    id: "t-nyanharu",
+    name: "にゃんはる杯 第20回シングル戦",
+    pref: "okayama", prefLabel: "岡山",
+    date: "2027-02-20", dateLabel: "2027年2月20日（土）",
+    venue: "TSUTAYA山陽店（見込み）",
+    format: "個人戦", capacity: "70名", fee: "未発表",
+    prize: "未発表",
+    entry: "エントリー方法は未発表（続報待ち）",
+    host: "はるにゃん", status: "undecided",
+    note: "シングル戦、定員70名。会場は「いつも通り」とのみ告知（前回はTSUTAYA山陽店）。景品・参加費・エントリー方法は未発表で、続報待ち。"
+  },
+  {
+    id: "t-free-pobo",
+    name: "No.03 +FREE ポ×ボ",
+    pref: "hiroshima", prefLabel: "広島",
+    date: "2027-02-21", dateLabel: "2027年2月21日（日）11:00〜",
+    venue: "トレジャーコレクションフジグラン広島店（広島市）",
+    format: "個人戦（予選スイス6回戦＋上位8名トーナメント）", capacity: "48名", fee: "500円",
+    prize: "優勝：オリジナルプレイマット＋盾＋商品券3,000円／準優勝：プレイマット＋商品券2,000円／3位：商品券1,000円、ランダム賞・参加賞あり",
+    entry: "Tonamel。2026年11月27日（金）20:00開始、2027年2月21日（日）11:05締切",
+    openAt: "2026-11-27T20:00:00+09:00", closeAt: "2027-02-21T11:05:00+09:00",
+    url: "https://tonamel.com/competition/4ghid",
+    host: "かずのこ／+FREE公式", status: "open",
+    note: "受付10:20〜11:00。サブイベントにボードゲーム会あり。"
+  },
+  {
+    id: "t-haretsu-regular",
+    name: "ハレツーバトル（定例）",
+    pref: "okayama", prefLabel: "岡山",
+    date: null, dateLabel: "平日定例（13:00／16:00／19:00開始など）",
+    venue: "晴れる屋2岡山店",
+    format: "個人戦スイス3回戦", capacity: "44名", fee: "500円",
+    prize: "3勝：店舗ポイント1,500pt／2勝：500pt／参加賞：パック1パック",
+    entry: "Tonamel各回（回ごとに開始・締切が異なります）",
+    url: "https://tonamel.com/organization/vbqyC?game=pokemon_card",
+    host: "晴れる屋2岡山店", status: "regular",
+    note: "平日定例。賞品は店舗ポイント。100円デイリーも定例開催。"
+  }
+];
+
+/* 締切・開始の節目は大会データ（openAt / closeAt）から自動生成する。
+締切セクションは「今後3週間以内」を県ごとに表示し、件数が少ない時期は
+直近の予定を最大6件まで繰り上げて表示する。カードがない公式枠だけ
+DEADLINE_EXTRAS で補う（targetSection でカレンダーへ）。 */
+var DEADLINE_EXTRAS = [
+  { label: "シティリーグ2027 S3 事前抽選締切", sub: "12月21日（月）14:00・公式（参考枠）", at: "2026-12-21T14:00:00+09:00", kind: "締切", pref: "official", prefLabel: "公式・参考", targetSection: "sec-calendar", targetMonth: 0}
+];
+var DOW = ["日","月","火","水","木","金","土"];
+function fmtAt(iso){
+  var d = new Date(iso);
+  return (d.getMonth()+1) + "月" + d.getDate() + "日（" + DOW[d.getDay()] + "）" + iso.slice(11,16);
+}
+function deadlineItems(){
+  var items = [];
+  TOURNAMENTS.forEach(function(t){
+      if (t.openAt) items.push({
+          label: t.name + " " + (t.openLabel || "エントリー開始"),
+          sub: fmtAt(t.openAt) + "・定員" + (t.capacity || "確認中"),
+          at: t.openAt, kind: "開始", pref: t.pref, prefLabel: t.prefLabel, target: t.id
+        });
+      if (t.closeAt) items.push({
+          label: t.name + " " + (t.closeLabel || "エントリー締切"),
+          sub: fmtAt(t.closeAt) + "・定員" + (t.capacity || "確認中"),
+          at: t.closeAt, kind: "締切", pref: t.pref, prefLabel: t.prefLabel, target: t.id
+        });
+    });
+  return items.concat(DEADLINE_EXTRAS);
+}
+function buildDeadlines(){
+  var now = new Date();
+  var from = new Date(now.getTime() - 12*3600*1000);
+  var horizon = new Date(now.getTime() + 21*86400*1000);
+  var sorted = deadlineItems().sort(function(a,b){ return new Date(a.at) - new Date(b.at);});
+  var near = sorted.filter(function(d){
+      var at = new Date(d.at);
+      return at >= from && at <= horizon;
+    });
+  if (near.length >= 4) return near;
+  return sorted.filter(function(d){ return new Date(d.at) >= from;}).slice(0, 6);
+}
+var DEADLINES = buildDeadlines();
+
+/* カレンダーに載せる節目（開催日は TOURNAMENTS から自動取得）
+kind: 開=エントリー開始 / 締=締切。short はカレンダーセル用の短縮表記 */
+var CAL_DEADLINES = [];
+TOURNAMENTS.forEach(function(t){
+    if (t.openAt) CAL_DEADLINES.push({
+        date: t.openAt.slice(0,10),
+        label: t.name + " " + (t.openLabel || "エントリー開始") + " " + t.openAt.slice(11,16),
+        short: shortName(t.name) + " " + t.openAt.slice(11,16), kind: "開", target: t.id
+      });
+if (t.closeAt) CAL_DEADLINES.push({
+date: t.closeAt.slice(0,10),
+label: t.name + " " + (t.closeLabel || "エントリー締切") + " " + t.closeAt.slice(11,16),
+short: shortName(t.name) + " " + t.closeAt.slice(11,16), kind: "締", target: t.id
+});
+});
+CAL_DEADLINES.push({ date: "2026-12-21", label: "シティリーグS3 抽選締切 14:00", short: "シティリーグS3 14:00", kind: "締", target: null});
+
+var WATCHLIST = [
+  { name: "ねっさのだいち杯", pref: "tottori", prefLabel: "鳥取", desc: "倉吉市の大型個人戦。主催：SEGA。次回未発表、チーム戦化の可能性に言及あり。"},
+  { name: "まんじゅう杯", pref: "okayama", prefLabel: "岡山", desc: "エクストラ個人戦。優勝2BOX。次回開催の発表待ち。"},
+  { name: "かがやくつる杯", pref: "kagawa", prefLabel: "香川", desc: "個人戦。優勝4BOX、香川最大級。次回開催の発表待ち。"},
+  { name: "りなすや杯", pref: "okayama", prefLabel: "岡山", desc: "次回開催の発表待ち。"},
+  { name: "オダちゃん杯", pref: "tokushima", prefLabel: "徳島", desc: "3人チーム戦。次回開催の発表待ち。"},
+  { name: "おはなのかんむり杯", pref: "kagawa", prefLabel: "香川", desc: "2人チーム戦。次回開催の発表待ち。"},
+  { name: "MEGAベガス", pref: "tokushima", prefLabel: "徳島", desc: "次回開催の発表待ち。"},
+  { name: "water杯", pref: "hiroshima", prefLabel: "広島", desc: "次回開催の発表待ち。"}
+];
+
+var STATUS = {
+  open:      { label: "受付中",          cls: "st-open" },
+  before:    { label: "エントリー開始前", cls: "st-before" },
+  undecided: { label: "詳細未発表",       cls: "st-undecided" },
+  soon:      { label: "開催直前",         cls: "st-soon" },
+  regular:   { label: "定例開催中",       cls: "st-regular" },
+  closed:    { label: "応募終了",         cls: "st-closed" }
+};
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function startOfDay(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function daysUntil(dateStr){
+  var parts = dateStr.split("-");
+  var target = new Date(+parts[0], +parts[1]-1, +parts[2]);
+  return Math.round((target - startOfDay(new Date())) / 86400000);
+}
+function relLabel(days){
+  if (days < 0) return "終了";
+  if (days === 0) return "本日開催";
+  if (days === 1) return "明日開催";
+  return "あと" + days + "日";
+}
+
+/* ---- ジャンプ（目次・締切・カレンダー共通） ---- */
+function reducedMotion(){
+  return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+function scrollToEl(el){
+  el.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+}
+function flashCard(el){
+  el.classList.remove("flash");
+  void el.offsetWidth; /* アニメーションを再始動させる */
+  el.classList.add("flash");
+  setTimeout(function(){ el.classList.remove("flash"); }, 2400);
+}
+function jumpToCard(id){
+  if (!id) return;
+  var el = document.getElementById(id);
+  if (!el){
+    /* 県フィルタ／ステータス絞り込みで隠れている場合は両方「全部」に戻してから飛ぶ */
+    currentFilter = "all";
+    currentStatus = "all";
+    renderFilters();
+    renderStatusFilters();
+    renderDeadlines();
+    renderCards();
+    el = document.getElementById(id);
+  }
+  if (!el) return;
+  scrollToEl(el);
+  flashCard(el);
+}
+function jumpToSection(id){
+  var el = document.getElementById(id);
+  if (el) scrollToEl(el);
+}
+
+/* 県の並び順（フィルタ・締切の県分け・次回発表待ちで共通） */
+var PREF_ORDER = { okayama:0, kagawa:1, tottori:2, tokushima:3, osaka:4, hiroshima:5, official:6, unknown:7, other:8 };
+var PREF_LABELS = { okayama:"岡山", kagawa:"香川", tottori:"鳥取", tokushima:"徳島", osaka:"大阪", hiroshima:"広島", official:"公式・参考", unknown:"要確認", other:"その他" };
+function prefOrder(pref){ return PREF_ORDER[pref] != null ? PREF_ORDER[pref] : 99; }
+
+/* ---- 締切セクション ---- */
+function renderDeadlines(){
+  var now = new Date();
+  var items = DEADLINES.filter(matchesFilter).slice()
+    .sort(function(a,b){ return new Date(a.at) - new Date(b.at); });
+  var box = document.getElementById("deadlines");
+  if (!items.length){
+    var fl = PREF_LABELS[currentFilter] || "この県";
+    box.innerHTML = '<p class="empty">' + esc(fl) + 'の締切・開始予定は現在0件です。</p>';
+    return;
+  }
+  /* 県ごとに分け、岡山→香川→鳥取→徳島→大阪→広島→公式・参考の順に表示（各県内は近い順） */
+  var groups = [], byPref = {};
+  items.forEach(function(d){
+    if (!byPref[d.pref]){ byPref[d.pref] = []; groups.push(d.pref); }
+    byPref[d.pref].push(d);
+  });
+  groups.sort(function(a,b){ return prefOrder(a) - prefOrder(b); });
+  box.innerHTML = groups.map(function(pref){
+    return '<div class="dl-group">' +
+      '<h3 class="dl-group-head"><span class="chip c-' + pref + '"><span class="dot"></span>' +
+        esc(PREF_LABELS[pref] || pref) + '</span><span class="cnt">' + byPref[pref].length + '件</span></h3>' +
+      '<div class="dl-grid">' + byPref[pref].map(function(d){
+    var at = new Date(d.at);
+    var days = Math.round((startOfDay(at) - startOfDay(now)) / 86400000);
+    var past = at < now;
+    var big, small, cls = "";
+    if (past){ big = "終了"; small = d.kind; }
+    else if (days === 0){ big = "本日"; small = d.kind + " " + d.at.slice(11,16); cls = "hot"; }
+    else if (days === 1){ big = "明日"; small = d.kind + " " + d.at.slice(11,16); cls = "hot"; }
+    else { big = "あと" + days + "日"; small = d.kind; if (days <= 3) cls = "hot"; else if (days <= 7) cls = "warm"; }
+    var jump = d.target
+      ? ' data-jump="' + esc(d.target) + '"'
+      : ' data-jump-section="' + esc(d.targetSection || "sec-calendar") +
+        '" data-jump-month="' + (d.targetMonth != null ? d.targetMonth : "") + '"';
+    return '<button type="button" class="dl' + (past ? " past" : "") + '"' + jump +
+      ' aria-label="' + esc(d.label) + 'の大会カードへ移動">' +
+      '<div class="when">' +
+        '<span class="chip small c-' + d.pref + '"><span class="dot"></span>' + esc(d.prefLabel) + '</span>' +
+        '<div class="what">' + esc(d.label) + '</div>' +
+        '<div class="sub">' + esc(d.sub) + '</div></div>' +
+      '<div class="count ' + cls + '"><b>' + big + '</b><span>' + esc(small) + '</span></div>' +
+      '<span class="chev" aria-hidden="true">›</span></button>';
+    }).join("") + "</div></div>";
+  }).join("");
+}
+
+/* ---- 大会一覧 ---- */
+var FILTERS = [
+  { key: "all", label: "全部" },
+  { key: "okayama", label: "岡山" },
+  { key: "kagawa", label: "香川" },
+  { key: "tottori", label: "鳥取" },
+  { key: "tokushima", label: "徳島" },
+  { key: "osaka", label: "大阪" },
+  { key: "hiroshima", label: "広島" },
+  { key: "official", label: "公式・参考" }
+];
+var currentFilter = "all";
+
+function matchesFilter(t){
+  if (currentFilter === "all") return true;
+  if (currentFilter === "kagawa") return t.pref === "kagawa" || /香川/.test(t.prefLabel);
+  return t.pref === currentFilter;
+}
+
+/* ---- ステータス絞り込み（大会一覧のみ。締切セクションには適用しない） ---- */
+var STATUS_FILTERS = [
+  { key: "all", label: "すべて" },
+  { key: "open", label: "受付中" },
+  { key: "before", label: "エントリー開始前" },
+  { key: "undecided", label: "詳細未発表" },
+  { key: "regular", label: "定例開催中" }
+];
+var currentStatus = "all";
+
+/* 細かいステータス表示を絞り込み用の分類へ寄せる。
+   開催直前・締切間近・追加先着受付中は「受付中」に含め、抽選終了は含めない。
+   status が未設定の大会はエントリー欄の文言から判定する。 */
+function statusCategory(t){
+  var s = t.status || "";
+  if (s === "open" || s === "soon" || s === "closing" || s === "additional") return "open";
+  if (s === "before" || s === "undecided" || s === "regular") return s;
+  if (s === "lottery-closed" || s === "closed") return "closed";
+  var entry = t.entry || "";
+  if (/追加先着/.test(entry)) return "open";
+  if (/抽選は終了|抽選終了/.test(entry)) return "closed";
+  if (/先着|受付中/.test(entry)) return "open";
+  return "closed";
+}
+function matchesStatus(t){
+  return currentStatus === "all" || statusCategory(t) === currentStatus;
+}
+function renderStatusFilters(){
+  document.getElementById("status-filters").innerHTML = STATUS_FILTERS.map(function(f){
+    return '<button type="button" data-status="' + f.key +
+      '" aria-pressed="' + (f.key === currentStatus) + '">' + f.label + "</button>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#status-filters button"), function(btn){
+    btn.addEventListener("click", function(){
+      currentStatus = btn.getAttribute("data-status");
+      renderStatusFilters();
+      renderCards();
+    });
+  });
+}
+
+function cardHtml(t){
+    var st = t.status ? STATUS[t.status] : null;
+    var rel = "";
+    if (t.date){
+      var d = daysUntil(t.date);
+      if (d >= 0 && d <= 14) rel = '<span class="rel">' + relLabel(d) + '</span>';
+    }
+    var meta = "";
+    meta += "<dt>会場</dt><dd>" + esc(t.venue) + "</dd>";
+    meta += "<dt>形式</dt><dd>" + esc(t.format) + "</dd>";
+    meta += "<dt>定員</dt><dd>" + esc(t.capacity || "確認中") + "</dd>";
+    meta += "<dt>参加費</dt><dd>" + esc(t.fee) + "</dd>";
+    var html = '<article class="card p-' + t.pref + '" id="' + esc(t.id) + '">' +
+      '<div class="card-top">' +
+        '<span class="chip c-' + t.pref + '"><span class="dot"></span>' + esc(t.prefLabel) + '</span>' +
+        (st ? '<span class="status ' + st.cls + '">' + st.label + '</span>' : '') +
+      '</div>' +
+      "<h4>" + esc(t.name) + "</h4>" +
+      '<div class="date-line">' + esc(t.dateLabel) + rel + "</div>" +
+      '<dl class="meta">' + meta + "</dl>";
+    html += '<div class="prize"><b>景品</b>' + esc(t.prize || "確認中") + "</div>";
+    html += '<div class="entry"><b>エントリー</b>' + esc(t.entry) + "</div>";
+    if (t.entries) html += '<div class="entries ' + t.entries.state + '"><b>現在のエントリー</b>' + esc(t.entries.label) + "</div>";
+    if (t.note) html += '<div class="remarks"><b>備考</b>' + esc(t.note) + "</div>";
+    if (t.url) html += '<a class="entry-btn" href="' + esc(t.url) + '" target="_blank" rel="noopener">' + esc(t.urlLabel || "Tonamelでエントリー") + "</a>";
+    else if (t.linkPending) html += '<div class="link-pending">Tonamelリンク確認中</div>';
+    html += '<div class="host">主催：' + esc(t.host) + "</div></article>";
+    return html;
+}
+
+/* 大会一覧：県フィルタ＋ステータスで絞り、月ごとにグループ化して表示。
+   該当0件の月は見出しごと出さない。定例・日付未定は最後のグループ。 */
+function renderCards(){
+  var list = TOURNAMENTS.filter(matchesFilter).filter(matchesStatus).slice()
+    .sort(function(a,b){
+      if (!a.date && !b.date) return 0;
+      if (!a.date) return 1;
+      if (!b.date) return -1;
+      return a.date < b.date ? -1 : 1;
+    });
+  var box = document.getElementById("cards");
+  if (!list.length){
+    var fl2 = currentFilter === "all" ? "この条件" : (PREF_LABELS[currentFilter] || "この県");
+    box.innerHTML = '<p class="empty">' + esc(fl2) + 'の大会は現在0件です。上の県フィルタやステータスを切り替えてみてください。</p>';
+    return;
+  }
+  var groups = [], byKey = {};
+  list.forEach(function(t){
+    var key = t.date ? t.date.slice(0, 7) : "regular";
+    if (!byKey[key]){
+      var label = t.date
+        ? (+t.date.slice(0, 4)) + "年" + (+t.date.slice(5, 7)) + "月"
+        : "定例・日付未定";
+      byKey[key] = { label: label, items: [] };
+      groups.push(byKey[key]);
+    }
+    byKey[key].items.push(t);
+  });
+  box.innerHTML = groups.map(function(g){
+    return '<div class="month-group">' +
+      '<h3 class="month-head">' + esc(g.label) +
+        '<span class="cnt">' + g.items.length + "件</span></h3>" +
+      '<div class="cards">' + g.items.map(cardHtml).join("") + "</div></div>";
+  }).join("");
+}
+
+function renderFilters(){
+  document.getElementById("filters").innerHTML = FILTERS.map(function(f){
+    return '<button type="button" class="f-' + f.key + '" data-filter="' + f.key +
+      '" aria-pressed="' + (f.key === currentFilter) + '">' +
+      (f.key === "all" ? "" : '<span class="dot"></span>') + f.label + "</button>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#filters button"), function(btn){
+    btn.addEventListener("click", function(){
+      currentFilter = btn.getAttribute("data-filter");
+      renderFilters();
+      renderDeadlines(); /* 締切と大会一覧の両方に同じフィルタを効かせる */
+      renderCards();
+    });
+  });
+}
+
+/* ---- カレンダー ---- */
+var CAL_MONTHS = [ {y:2026,m:12}, {y:2027,m:1}, {y:2027,m:2} ];
+var calIndex = 0;
+
+function shortName(name){
+  return name.replace(/ 〜.*〜$/, "").replace("スクランブルバトル香川 ", "スクランブル香川 ")
+    .replace("メガ・たつじんのいちげき杯（第11回記念大会）", "たつじんのいちげき杯")
+    .replace("Pokemon Team Masters 2027 in Seoul", "Team Masters Seoul")
+    .replace("第4回ガリョウテンセイ杯", "ガリョウテンセイ杯")
+    .replace("第13回あきと杯", "あきと杯")
+    .replace("第3回 研究発表会", "研究発表会")
+    .replace("第6回ら杯", "ら杯")
+    .replace("全員もらえる！16景品ピック争奪戦", "景品ピック争奪戦")
+    .replace("第2回チーム一条杯 韓国チーム戦ルール編", "チーム一条杯")
+    .replace("第十二回阿波絆杯", "阿波絆杯")
+    .replace("まんぷく杯ランダム3人チーム戦", "まんぷく杯")
+    .replace("ファントムダイバー最強決定戦", "ファントムダイバー")
+    .replace("大安寺 ずっと、ありがとう。", "大安寺ありがとう")
+    .replace("第40回いちげきのほうこう杯", "いちげきのほうこう杯")
+    .replace("とつげきランディーズ杯 2027,01", "ランディーズ杯")
+    .replace("No.03 +FREE ポ×ボ", "+FREE ポ×ボ");
+}
+
+function renderMonthTabs(){
+  document.getElementById("month-tabs").innerHTML = CAL_MONTHS.map(function(ym, i){
+    return '<button type="button" data-month="' + i + '" aria-pressed="' +
+      (i === calIndex) + '">' + ym.y + "年" + ym.m + "月</button>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#month-tabs button"), function(btn){
+    btn.addEventListener("click", function(){
+      calIndex = +btn.getAttribute("data-month");
+      renderCalendar();
+    });
+  });
+}
+
+function renderCalendar(){
+  var ym = CAL_MONTHS[calIndex];
+  renderMonthTabs();
+
+  var first = new Date(ym.y, ym.m - 1, 1);
+  var startDow = first.getDay();
+  var daysInMonth = new Date(ym.y, ym.m, 0).getDate();
+  var today = startOfDay(new Date());
+
+  var eventsByDate = {}, deadlinesByDate = {};
+  TOURNAMENTS.forEach(function(t){
+    if (!t.date) return;
+    (eventsByDate[t.date] = eventsByDate[t.date] || []).push(t);
+  });
+  CAL_DEADLINES.forEach(function(d){
+    (deadlinesByDate[d.date] = deadlinesByDate[d.date] || []).push(d);
+  });
+
+  var html = DOW.map(function(d, i){
+    return '<div class="dow' + (i===0?" sun":i===6?" sat":"") + '">' + d + "</div>";
+  }).join("");
+
+  var totalCells = Math.ceil((startDow + daysInMonth) / 7) * 7;
+  for (var i = 0; i < totalCells; i++){
+    var dayNum = i - startDow + 1;
+    var inMonth = dayNum >= 1 && dayNum <= daysInMonth;
+    var date = new Date(ym.y, ym.m - 1, dayNum);
+    var dow = date.getDay();
+    var key = date.getFullYear() + "-" +
+      String(date.getMonth()+1).padStart(2,"0") + "-" +
+      String(date.getDate()).padStart(2,"0");
+    var isToday = date.getTime() === today.getTime();
+    var dayEvents = inMonth ? (eventsByDate[key] || []) : [];
+    var cls = "day" + (inMonth ? "" : " out") +
+      (dow===0?" sun":dow===6?" sat":"") +
+      (isToday ? " today" : "") +
+      (dayEvents.length ? " has-event" : "");
+    var dayJump = dayEvents.length ? ' data-jump="' + esc(dayEvents[0].id) + '"' : "";
+    html += '<div class="' + cls + '"' + dayJump + '><span><span class="num">' + date.getDate() + "</span>" +
+      (isToday ? '<span class="today-label">今日</span>' : "") + "</span>";
+    if (inMonth){
+      dayEvents.forEach(function(t){
+        html += '<button type="button" class="mark m-' + t.pref + '" data-jump="' + esc(t.id) +
+          '" aria-label="' + esc(t.name) + 'の大会カードへ移動">● ' + esc(shortName(t.name)) + "</button>";
+      });
+      (deadlinesByDate[key] || []).forEach(function(d){
+        var text = d.kind + " " + esc(d.short || d.label);
+        html += d.target
+          ? '<button type="button" class="mark m-deadline" data-jump="' + esc(d.target) +
+            '" aria-label="' + esc(d.label) + 'の大会カードへ移動">' + text + "</button>"
+          : '<span class="mark m-deadline">' + text + "</span>";
+      });
+    }
+    html += "</div>";
+  }
+  document.getElementById("cal-grid").innerHTML = html;
+
+  /* その月の予定リスト */
+  var prefix = ym.y + "-" + String(ym.m).padStart(2,"0");
+  var rows = [];
+  TOURNAMENTS.forEach(function(t){
+    if (t.date && t.date.indexOf(prefix) === 0)
+      rows.push({ date: t.date, label: t.name, tag: "● 開催", cls: "tag-event", target: t.id });
+  });
+  CAL_DEADLINES.forEach(function(d){
+    if (d.date.indexOf(prefix) === 0)
+      rows.push({ date: d.date, label: d.label,
+        tag: d.kind === "開" ? "開 開始" : "締 締切", cls: "tag-deadline", target: d.target });
+  });
+  rows.sort(function(a,b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+  document.getElementById("cal-list").innerHTML = rows.length ? rows.map(function(r){
+    var p = r.date.split("-");
+    var dow = DOW[new Date(+p[0], +p[1]-1, +p[2]).getDay()];
+    var inner = '<span class="d">' + (+p[1]) + "/" + (+p[2]) + "（" + dow + "）</span>" +
+      '<span class="tag ' + r.cls + '">' + r.tag + "</span><span>" + esc(r.label) + "</span>";
+    return r.target
+      ? '<button type="button" class="cal-item" data-jump="' + esc(r.target) +
+        '" aria-label="' + esc(r.label) + 'の大会カードへ移動">' + inner +
+        '<span class="chev" aria-hidden="true">›</span></button>'
+      : '<div class="cal-item">' + inner + "</div>";
+  }).join("") : '<p class="empty">この月の予定はありません。</p>';
+}
+
+/* ---- 次回発表待ち ---- */
+function renderWatch(){
+  var sorted = WATCHLIST.map(function(w, i){ return { w: w, i: i }; })
+    .sort(function(a,b){
+      var d = prefOrder(a.w.pref) - prefOrder(b.w.pref);
+      return d !== 0 ? d : a.i - b.i;
+    })
+    .map(function(x){ return x.w; });
+  document.getElementById("watch").innerHTML = sorted.map(function(w){
+    return '<div class="w">' +
+      '<span class="chip c-' + w.pref + '"><span class="dot"></span>' + esc(w.prefLabel) + "</span>" +
+      "<h3>" + esc(w.name) + "</h3><p>" + esc(w.desc) + "</p></div>";
+  }).join("");
+}
+
+/* ---- タップでジャンプ（締切・カレンダー・月別リスト共通） ---- */
+document.addEventListener("click", function(e){
+  var jumpEl = e.target.closest ? e.target.closest("[data-jump]") : null;
+  if (jumpEl){ jumpToCard(jumpEl.getAttribute("data-jump")); return; }
+  var secEl = e.target.closest ? e.target.closest("[data-jump-section]") : null;
+  if (secEl){
+    var m = secEl.getAttribute("data-jump-month");
+    if (m !== "" && m != null){ calIndex = +m; renderCalendar(); }
+    jumpToSection(secEl.getAttribute("data-jump-section"));
+  }
+});
+
+/* ---- 目次ナビ：タップで移動＋現在位置をハイライト ---- */
+function setActiveToc(id){
+  Array.prototype.forEach.call(document.querySelectorAll(".toc a"), function(a){
+    var on = a.getAttribute("data-toc") === id;
+    a.classList.toggle("active", on);
+    if (on) a.setAttribute("aria-current", "true");
+    else a.removeAttribute("aria-current");
+  });
+}
+Array.prototype.forEach.call(document.querySelectorAll(".toc a"), function(a){
+  a.addEventListener("click", function(e){
+    e.preventDefault();
+    setActiveToc(a.getAttribute("data-toc"));
+    jumpToSection(a.getAttribute("data-toc"));
+  });
+});
+if ("IntersectionObserver" in window){
+  var tocObserver = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) setActiveToc(en.target.id);
+    });
+  }, { rootMargin: "-25% 0px -65% 0px" });
+  ["sec-deadlines","sec-list","sec-calendar","sec-watch"].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) tocObserver.observe(el);
+  });
+}
+setActiveToc("sec-deadlines");
+
+/* ---- トップへ戻る ---- */
+function goTop(){
+  window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-to-top]"), function(a){
+  a.addEventListener("click", function(e){ e.preventDefault(); goTop(); });
+});
+
+renderFilters();
+renderStatusFilters();
+renderDeadlines();
+renderCards();
+renderCalendar();
+renderWatch();
+</script>
+</body>
+</html>

@@ -45,15 +45,17 @@
     background:var(--card);border:1px solid var(--line);border-radius:20px;
     box-shadow:var(--shadow);
   }
-  .toc{display:flex;gap:4px}
+  /* 目次は短縮ラベルで1行に収め、収まらない狭幅では横スクロールに逃がす */
+  .toc{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .toc::-webkit-scrollbar{display:none}
   .toc a{
-    flex:1;min-height:42px;padding:8px 2px;border-radius:999px;
+    flex:1 0 auto;min-height:42px;padding:8px 6px;border-radius:999px;
     display:flex;align-items:center;justify-content:center;
     font-size:13px;font-weight:700;color:var(--sub);
     text-decoration:none;white-space:nowrap;
   }
   .toc a.active{background:var(--accent);color:var(--bg)}
-  @media(max-width:420px){.toc a{font-size:12px;letter-spacing:-.02em}}
+  @media(max-width:420px){.toc a{font-size:12px;letter-spacing:-.03em;padding:8px 4px}}
 
   /* Header */
   header{padding:20px 0 6px}
@@ -194,7 +196,9 @@
     background:var(--card);border:1px solid var(--line);border-radius:16px;
     box-shadow:var(--shadow);padding:18px;position:relative;overflow:hidden;
     display:flex;flex-direction:column;gap:10px;
-    scroll-margin-top:210px;
+    /* 目次バー（〜66px）＋フィルタバー（68〜192px）＋月見出し（196〜約240px）の
+       3段スティッキーをかわすため、カードのジャンプ位置は240pxより下に置く */
+    scroll-margin-top:244px;
   }
   .card.flash{animation:cardFlash 2.2s ease}
   @keyframes cardFlash{
@@ -376,11 +380,11 @@
 <div class="wrap" id="top">
   <div class="topbar">
     <nav class="toc" aria-label="目次">
-      <a href="#sec-deadlines" data-toc="sec-deadlines">締切が近い大会</a>
+      <a href="#sec-deadlines" data-toc="sec-deadlines" aria-label="締切が近い大会" title="締切が近い大会">締切間近</a>
       <a href="#sec-list" data-toc="sec-list">大会一覧</a>
-      <a href="#sec-box" data-toc="sec-box">店舗BOX争奪戦</a>
+      <a href="#sec-box" data-toc="sec-box" aria-label="店舗BOX争奪戦" title="店舗BOX争奪戦">店舗BOX</a>
       <a href="#sec-calendar" data-toc="sec-calendar">カレンダー</a>
-      <a href="#sec-watch" data-toc="sec-watch">次回発表待ち</a>
+      <a href="#sec-watch" data-toc="sec-watch" aria-label="次回発表待ち" title="次回発表待ち">発表待ち</a>
     </nav>
   </div>
   <header>

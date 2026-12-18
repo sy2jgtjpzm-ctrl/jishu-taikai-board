@@ -341,10 +341,11 @@
     <nav class="toc" aria-label="目次">
       <a href="#sec-deadlines" data-toc="sec-deadlines">締切が近い大会</a>
       <a href="#sec-list" data-toc="sec-list">大会一覧</a>
+      <a href="#sec-box" data-toc="sec-box">店舗BOX争奪戦</a>
       <a href="#sec-calendar" data-toc="sec-calendar">カレンダー</a>
       <a href="#sec-watch" data-toc="sec-watch">次回発表待ち</a>
     </nav>
-    <div class="filters" id="filters" role="group" aria-label="県で絞り込み（締切が近い大会と大会一覧に共通）"></div>
+    <div class="filters" id="filters" role="group" aria-label="県で絞り込み（締切が近い大会・大会一覧・店舗BOX争奪戦に共通）"></div>
   </div>
   <header>
     <div class="kicker">POKÉMON CARD GAME ・ 自主大会</div>
@@ -376,6 +377,12 @@
     <div class="status-filters" id="status-filters" role="group" aria-label="ステータスで絞り込み（大会一覧のみ）"></div>
     <p class="sec-note">上位賞品がある大会を、月ごとに開催日順で掲載しています（公式大会は参考枠）。上の県フィルタとステータスの両方で絞り込めます。</p>
     <div id="cards"></div>
+  </section>
+
+  <section id="sec-box" aria-labelledby="h-box">
+    <h2 id="h-box">店舗BOX争奪戦 <span class="en">STORE BOX BATTLES</span></h2>
+    <p class="sec-note">カードショップが開催するBOX争奪戦だけを集めた別枠です。通常の自主大会とは分けて掲載しています。ゲリラ開催（当日告知）も多いため、対象店舗のX告知を毎朝チェックし、見つけたものから載せます。エントリー方法は各カードのリンク先（店舗の告知）でご確認ください。上の県フィルタで絞り込めます。</p>
+    <div id="box-cards"></div>
   </section>
 
   <section id="sec-calendar" aria-labelledby="h-cal">
@@ -867,6 +874,13 @@ var TOURNAMENTS = [
   }
 ];
 
+/* 店舗BOX争奪戦（台帳の category="店舗BOX争奪戦"）は通常大会と別枠。
+   締切セクション・大会一覧・カレンダーには混ぜず、専用セクションだけで表示する。
+   フィールドは TOURNAMENTS と同じ形。url は Tonamel でなく店舗の告知URLでも可
+   （その場合は urlLabel に「告知を見る（X）」等を指定する）。 */
+var BOX_TOURNAMENTS = [
+];
+
 /* 締切・開始の節目は大会データ（openAt / closeAt）から自動生成する。
 締切セクションは「今後3週間以内」を県ごとに表示し、件数が少ない時期は
 直近の予定を最大6件まで繰り上げて表示する。カードがない公式枠だけ
@@ -988,6 +1002,7 @@ function jumpToCard(id){
     renderStatusFilters();
     renderDeadlines();
     renderCards();
+    renderBox();
     el = document.getElementById(id);
   }
   if (!el) return;
@@ -1177,6 +1192,29 @@ function renderCards(){
   }).join("");
 }
 
+/* ---- 店舗BOX争奪戦（別枠セクション。県フィルタのみ適用し、
+   ステータス絞り込み・月グループは使わない） ---- */
+function renderBox(){
+  var box = document.getElementById("box-cards");
+  if (!BOX_TOURNAMENTS.length){
+    box.innerHTML = '<p class="empty">現在掲載中の店舗BOX争奪戦はありません。店舗のX告知を毎朝チェックしています。</p>';
+    return;
+  }
+  var list = BOX_TOURNAMENTS.filter(matchesFilter).slice()
+    .sort(function(a,b){
+      if (!a.date && !b.date) return 0;
+      if (!a.date) return 1;
+      if (!b.date) return -1;
+      return a.date < b.date ? -1 : 1;
+    });
+  if (!list.length){
+    var fl = PREF_LABELS[currentFilter] || "この県";
+    box.innerHTML = '<p class="empty">' + esc(fl) + 'の店舗BOX争奪戦は現在0件です。</p>';
+    return;
+  }
+  box.innerHTML = '<div class="cards">' + list.map(cardHtml).join("") + "</div>";
+}
+
 function renderFilters(){
   document.getElementById("filters").innerHTML = FILTERS.map(function(f){
     return '<button type="button" class="f-' + f.key + '" data-filter="' + f.key +
@@ -1187,8 +1225,9 @@ function renderFilters(){
     btn.addEventListener("click", function(){
       currentFilter = btn.getAttribute("data-filter");
       renderFilters();
-      renderDeadlines(); /* 締切と大会一覧の両方に同じフィルタを効かせる */
+      renderDeadlines(); /* 締切・大会一覧・店舗BOX争奪戦のすべてに同じフィルタを効かせる */
       renderCards();
+      renderBox();
     });
   });
 }
@@ -1361,7 +1400,7 @@ if ("IntersectionObserver" in window){
       if (en.isIntersecting) setActiveToc(en.target.id);
     });
   }, { rootMargin: "-25% 0px -65% 0px" });
-  ["sec-deadlines","sec-list","sec-calendar","sec-watch"].forEach(function(id){
+  ["sec-deadlines","sec-list","sec-box","sec-calendar","sec-watch"].forEach(function(id){
     var el = document.getElementById(id);
     if (el) tocObserver.observe(el);
   });
@@ -1380,6 +1419,7 @@ renderFilters();
 renderStatusFilters();
 renderDeadlines();
 renderCards();
+renderBox();
 renderCalendar();
 renderWatch();
 </script>

@@ -72,10 +72,14 @@
   .c-osaka{color:var(--osaka)} .c-hiroshima{color:var(--hiroshima)} .c-official{color:var(--official)}
   .c-unknown,.c-other{color:var(--sub)}
 
-  section{margin-top:34px;scroll-margin-top:122px}
-  h2{font-size:19px;font-weight:900;margin:0 0 4px;display:flex;align-items:baseline;gap:10px}
+  section{margin-top:34px;scroll-margin-top:76px}
+  /* セクションごとの控えめなアクセント色帯（見出し左） */
+  #sec-deadlines{--sec:var(--urgent)} #sec-list{--sec:var(--kagawa)}
+  #sec-box{--sec:var(--gold)} #sec-calendar{--sec:var(--tottori)} #sec-watch{--sec:var(--official)}
+  h2{font-size:19px;font-weight:900;margin:0 0 4px;display:flex;align-items:baseline;gap:10px;
+    border-left:6px solid var(--sec,var(--line));padding-left:10px}
   h2 .en{font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--sub)}
-  .sec-note{font-size:13px;color:var(--sub);margin:0 0 14px}
+  .sec-note{font-size:13px;color:var(--sub);margin:0 0 14px 16px}
 
   /* Deadline list */
   .dl-group{margin-top:18px}
@@ -106,7 +110,18 @@
   .count.warm{background:var(--soon-bg);border-color:transparent;color:var(--soon)}
   .count.warm span{color:var(--soon)}
 
-  /* 共通の県フィルタ（締切・大会一覧の両方に効く） */
+  /* 統合フィルタバー（大会一覧の直上に固定表示。県＋ステータスを1か所に集約）
+     県フィルタは締切・大会一覧・店舗BOX争奪戦の全セクションに効く */
+  .filterbar{
+    position:sticky;top:68px;z-index:45;margin:12px 0 14px;padding:8px;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);
+  }
+  .filterbar .filters{margin-top:0}
+  .filterbar .status-filters{margin:6px 0 0}
+  .filterbar .fb-label{font-size:11px;font-weight:900;letter-spacing:.1em;color:var(--sub);margin:0 2px 6px}
+  .filterbar .fb-label span{font-weight:700;letter-spacing:0}
+  /* 共通の県フィルタ */
   .filters{display:flex;gap:4px;margin-top:6px}
   .filters button{
     flex:1;font:inherit;font-size:13px;font-weight:700;cursor:pointer;
@@ -160,7 +175,7 @@
   .month-group{margin-top:24px}
   .month-group:first-child{margin-top:6px}
   .month-head{
-    position:sticky;top:114px;z-index:40;
+    position:sticky;top:196px;z-index:40;
     display:flex;align-items:center;gap:10px;
     margin:0 0 12px;padding:8px 2px;
     background:var(--bg);border-bottom:2px solid var(--line);
@@ -179,7 +194,7 @@
     background:var(--card);border:1px solid var(--line);border-radius:16px;
     box-shadow:var(--shadow);padding:18px;position:relative;overflow:hidden;
     display:flex;flex-direction:column;gap:10px;
-    scroll-margin-top:168px;
+    scroll-margin-top:210px;
   }
   .card.flash{animation:cardFlash 2.2s ease}
   @keyframes cardFlash{
@@ -205,7 +220,12 @@
   .card h4{margin:0;font-size:17.5px;font-weight:900;line-height:1.35}
   .date-line{font-weight:700;font-size:15px}
   .date-line .rel{font-size:12px;font-weight:900;color:var(--urgent);margin-left:8px}
-  .meta{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13.5px}
+  .meta{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:13.5px}
+  /* 景品・備考を1項目ずつ行分けして読みやすくする */
+  .txt-list{margin:4px 0 0;padding:0;list-style:none}
+  .txt-list li{position:relative;padding-left:13px;margin:3px 0;line-height:1.5}
+  .txt-list li::before{content:"・";position:absolute;left:0;font-weight:900;color:var(--sub)}
+  .prize .txt-list li::before{color:var(--gold)}
   .meta dt{color:var(--sub);font-weight:700;white-space:nowrap}
   .meta dd{margin:0}
   .prize{
@@ -294,10 +314,10 @@
   .lg-deadline{background:var(--card);color:var(--urgent);border:1.5px dashed var(--urgent)}
   .lg-today{border:2.5px solid var(--urgent);color:var(--urgent);background:var(--urgent-bg)}
   .cal-hint{font-size:12px;color:var(--sub);margin:10px 0 0;font-weight:700}
-  .cal-list{margin-top:14px;display:grid;gap:8px}
+  .cal-list{margin-top:12px;display:grid;gap:5px}
   .cal-item{
-    display:flex;gap:10px;align-items:baseline;background:var(--card);
-    border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;
+    display:flex;gap:8px;align-items:baseline;background:var(--card);
+    border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:13.5px;line-height:1.4;
     width:100%;font:inherit;color:var(--ink);text-align:left;
   }
   button.cal-item{cursor:pointer}
@@ -307,7 +327,24 @@
   .tag-event{background:var(--ok-bg);color:var(--ok)}
   .tag-deadline{background:var(--urgent-bg);color:var(--urgent)}
 
-  /* Watchlist */
+  /* Watchlist（デフォルト折りたたみ） */
+  .watch-details{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .watch-details summary{
+    cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;
+    padding:12px 16px;min-height:48px;font-weight:900;font-size:15px;
+  }
+  .watch-details summary::-webkit-details-marker{display:none}
+  .watch-details summary .watch-count{
+    font-size:12px;font-weight:900;color:var(--sub);
+    background:var(--bg);border:1px solid var(--line);padding:2px 10px;border-radius:999px;
+  }
+  .watch-details summary .chev{margin-left:auto;color:var(--sub);font-size:18px;font-weight:900;transition:transform .2s}
+  .watch-details[open ] summary .chev{transform:rotate(90deg)}
+  .watch-details summary:focus-visible{outline:3px solid var(--kagawa);outline-offset:-3px}
+  .watch-details .watch{padding:2px 12px 12px}
   .watch{display:grid;gap:10px}
   @media(min-width:640px){.watch{grid-template-columns:1fr 1fr}}
   .w{
@@ -345,7 +382,6 @@
       <a href="#sec-calendar" data-toc="sec-calendar">カレンダー</a>
       <a href="#sec-watch" data-toc="sec-watch">次回発表待ち</a>
     </nav>
-    <div class="filters" id="filters" role="group" aria-label="県で絞り込み（締切が近い大会・大会一覧・店舗BOX争奪戦に共通）"></div>
   </div>
   <header>
     <div class="kicker">POKÉMON CARD GAME ・ 自主大会</div>
@@ -368,20 +404,24 @@
 
   <section id="sec-deadlines" aria-labelledby="h-deadline">
     <h2 id="h-deadline">締切が近い大会 <span class="en">DEADLINES</span></h2>
-    <p class="sec-note">今後3週間以内のエントリー開始・締切を大会データから自動で集め、県ごとに分け、各県内は近い順に表示しています。タップすると大会カードへ移動します。上の県フィルタで絞り込めます。</p>
+    <p class="sec-note">今後3週間以内のエントリー開始・締切を大会データから自動で集め、県ごとに分け、各県内は近い順に表示しています。タップすると大会カードへ移動します。県の絞り込みは大会一覧の上のフィルタバーで行えます。</p>
     <div class="deadlines" id="deadlines"></div>
   </section>
 
   <section id="sec-list" aria-labelledby="h-list">
     <h2 id="h-list">大会一覧 <span class="en">TOURNAMENTS</span></h2>
-    <div class="status-filters" id="status-filters" role="group" aria-label="ステータスで絞り込み（大会一覧のみ）"></div>
-    <p class="sec-note">上位賞品がある大会を、月ごとに開催日順で掲載しています（公式大会は参考枠）。上の県フィルタとステータスの両方で絞り込めます。</p>
+    <p class="sec-note">上位賞品がある大会を、月ごとに開催日順で掲載しています（公式大会は参考枠）。</p>
+    <div class="filterbar">
+      <p class="fb-label">絞り込み <span>（県は締切・店舗BOX争奪戦にも共通／ステータスは大会一覧のみ）</span></p>
+      <div class="filters" id="filters" role="group" aria-label="県で絞り込み（締切が近い大会・大会一覧・店舗BOX争奪戦に共通）"></div>
+      <div class="status-filters" id="status-filters" role="group" aria-label="ステータスで絞り込み（大会一覧のみ）"></div>
+    </div>
     <div id="cards"></div>
   </section>
 
   <section id="sec-box" aria-labelledby="h-box">
     <h2 id="h-box">店舗BOX争奪戦 <span class="en">STORE BOX BATTLES</span></h2>
-    <p class="sec-note">カードショップが開催するBOX争奪戦だけを集めた別枠です。通常の自主大会とは分けて掲載しています。ゲリラ開催（当日告知）も多いため、対象店舗のX告知を毎朝チェックし、見つけたものから載せます。エントリー方法は各カードのリンク先（店舗の告知）でご確認ください。上の県フィルタで絞り込めます。</p>
+    <p class="sec-note">カードショップが開催するBOX争奪戦だけを集めた別枠です。通常の自主大会とは分けて掲載しています。ゲリラ開催（当日告知）も多いため、対象店舗のX告知を毎朝チェックし、見つけたものから載せます。エントリー方法は各カードのリンク先（店舗の告知）でご確認ください。県の絞り込みは大会一覧の上のフィルタバーで行えます。</p>
     <div id="box-cards"></div>
   </section>
 
@@ -405,7 +445,10 @@
   <section id="sec-watch" aria-labelledby="h-watch">
     <h2 id="h-watch">次回発表待ち <span class="en">WATCHLIST</span></h2>
     <p class="sec-note">次回開催の告知が出ていない大型大会です。発表され次第、大会一覧へ移します。</p>
-    <div class="watch" id="watch"></div>
+    <details class="watch-details">
+      <summary>発表待ちの大会一覧<span class="watch-count" id="watch-count"></span><span class="chev" aria-hidden="true">›</span></summary>
+      <div class="watch" id="watch"></div>
+    </details>
   </section>
 
   <footer>
@@ -1126,6 +1169,16 @@ function renderStatusFilters(){
   });
 }
 
+/* 景品（／区切り）と備考（。区切り）は1項目ずつ行分けして表示する */
+function splitList(text, sep){
+  var parts = String(text).split(sep).map(function(s){ return s.trim(); })
+    .filter(function(s){ return s; });
+  if (parts.length <= 1) return esc(text);
+  return '<ul class="txt-list">' + parts.map(function(p){
+    return "<li>" + esc(p) + "</li>";
+  }).join("") + "</ul>";
+}
+
 function cardHtml(t){
     var st = t.status ? STATUS[t.status] : null;
     var rel = "";
@@ -1146,10 +1199,10 @@ function cardHtml(t){
       "<h4>" + esc(t.name) + "</h4>" +
       '<div class="date-line">' + esc(t.dateLabel) + rel + "</div>" +
       '<dl class="meta">' + meta + "</dl>";
-    html += '<div class="prize"><b>景品</b>' + esc(t.prize || "確認中") + "</div>";
+    html += '<div class="prize"><b>景品</b>' + splitList(t.prize || "確認中", "／") + "</div>";
     html += '<div class="entry"><b>エントリー</b>' + esc(t.entry) + "</div>";
     if (t.entries) html += '<div class="entries ' + t.entries.state + '"><b>現在のエントリー</b>' + esc(t.entries.label) + "</div>";
-    if (t.note) html += '<div class="remarks"><b>備考</b>' + esc(t.note) + "</div>";
+    if (t.note) html += '<div class="remarks"><b>備考</b>' + splitList(t.note, "。") + "</div>";
     if (t.url) html += '<a class="entry-btn" href="' + esc(t.url) + '" target="_blank" rel="noopener">' + esc(t.urlLabel || "Tonamelでエントリー") + "</a>";
     else if (t.linkPending) html += '<div class="link-pending">Tonamelリンク確認中</div>';
     html += '<div class="host">主催：' + esc(t.host) + "</div></article>";
@@ -1359,6 +1412,8 @@ function renderWatch(){
       return d !== 0 ? d : a.i - b.i;
     })
     .map(function(x){ return x.w; });
+  var wc = document.getElementById("watch-count");
+  if (wc) wc.textContent = sorted.length + "件";
   document.getElementById("watch").innerHTML = sorted.map(function(w){
     return '<div class="w">' +
       '<span class="chip c-' + w.pref + '"><span class="dot"></span>' + esc(w.prefLabel) + "</span>" +
